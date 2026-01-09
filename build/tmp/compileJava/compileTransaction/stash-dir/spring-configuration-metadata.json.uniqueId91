@@ -1,0 +1,15 @@
+{
+  "groups": [
+    {
+      "name": "spring.datasource-finalorauser2",
+      "type": "javax.sql.DataSource",
+      "sourceType": "com.spring.app.config.Datasource_final_orauser_Configuration",
+      "sourceMethod": "dataSource()"
+    }
+  ],
+  "properties": [],
+  "hints": [],
+  "ignored": {
+    "properties": []
+  }
+}
