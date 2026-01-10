@@ -22,12 +22,10 @@ jobs:
 
     # gradlew 권한 설정
     - name: Set gradlew permissions
-      working-directory: Justsurviveoffice
       run: chmod +x ./gradlew
 
     # gradle 빌드
     - name: Build with Gradle
-      working-directory: Justsurviveoffice
       run: ./gradlew clean build -x test
       
     - name: Set SSH key permissions
@@ -51,12 +49,12 @@ jobs:
     #    kill -9 $(ps -ef | grep devops | grep -v grep | head -n 1 | awk '{print $2}') || true
 
     - name: Deploy to Server with rsync
-      run: | 
-        rsync -avz -e "ssh -o StrictHostKeyChecking=no" Justsurviveoffice/build/libs/*.jar ubuntu@3.25.50.45:~/app
-
+      run: |
+        rsync -avz -e "ssh -o StrictHostKeyChecking=no" build/libs/*.jar ubuntu@3.25.50.45:~/app/app.jar
+    
     - name: Run SSH commands
       run: |
         ssh -i ~/.ssh/id_ed25519 ubuntu@3.25.50.45 << 'EOF'
           pkill -f 'java -jar' || true
-          nohup java -jar ~/app/devops_01-0.0.1-SNAPSHOT.jar > log.txt 2>&1 &
+          nohup java -jar ~/app/app.jar > ~/app/log.txt 2>&1 &
         EOF
