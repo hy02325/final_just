@@ -11,7 +11,7 @@ spring: # 주의할 점은 내용작성시 들여쓰기 내어쓰기시 공백�
   mail:
     host: smtp.gmail.com
     port: 587
-    username: hayoung02325@gmail.com
+    username: hy02325@naver.com
     password: rkxxdvmxxacztbcz
     properties:
       mail:
@@ -47,8 +47,8 @@ spring: # 주의할 점은 내용작성시 들여쓰기 내어쓰기시 공백�
 
   datasource-finalorauser2:
     driver-class-name: oracle.jdbc.OracleDriver
-    # jdbc-url: jdbc:oracle:thin:@//127.0.0.1:1521/xepdb1
-    jdbc-url: jdbc:oracle:thin:@//oracle18:1521/xepdb1
+    jdbc-url: jdbc:oracle:thin:@//127.0.0.1:1521/xepdb1
+    #jdbc-url: jdbc:oracle:thin:@//oracle18:1521/xepdb1
     username: final_orauser2
     password: seven
     type: com.zaxxer.hikari.HikariDataSource
@@ -75,8 +75,8 @@ spring: # 주의할 점은 내용작성시 들여쓰기 내어쓰기시 공백�
 
   data: #=== (몽고DB) === 
     mongodb:
-      # uri: mongodb://devuser:qwer1234$@127.0.0.1:27017/mydb
-      uri: mongodb://devuser:qwer1234$@mongo:27017/mydb
+      uri: mongodb://devuser:qwer1234$@127.0.0.1:27017/mydb
+      #uri: mongodb://devuser:qwer1234$@mongo:27017/mydb
 
   messages: #메시지(파일이 여러개일 경우 ,로 구분)
     basename: messages.validation
