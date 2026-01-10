@@ -10,54 +10,52 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - name: Checkout repository
-      uses: actions/checkout@v2
+      - name: Checkout repository
+        uses: actions/checkout@v2
 
-    - name: Set up JDK 17
-      uses: actions/setup-java@v1
-      with:
-        java-version: '17'
+      - name: Set up JDK 17
+        uses: actions/setup-java@v1
+        with:
+          java-version: '17'
 
-    #  디버그용 (한 번만 써도 됨)
-    - name: Show directory structure
-      run: |
-        pwd
-        ls
-        ls Justsurviveoffice
+      # 디버그용 (한 번만 써도 됨)
+      - name: Show directory structure
+        run: |
+          pwd
+          ls -al
+          echo "---- try Justsurviveoffice dir ----"
+          ls -al Justsurviveoffice || true
 
-    #  gradlew 권한
-    - name: Set gradlew permissions
-      working-directory: Justsurviveoffice
-      run: chmod +x gradlew
+      # gradlew 권한
+      - name: Set gradlew permissions
+        run: chmod +x gradlew
 
-    #  gradle build
-    - name: Build with Gradle
-      working-directory: Justsurviveoffice
-      run: ./gradlew clean build -x test
+      # gradle build
+      - name: Build with Gradle
+        run: ./gradlew clean build -x test
 
-    #  SSH 키 설정
-    - name: Set SSH key
-      run: |
-        mkdir -p ~/.ssh
-        echo "${{ secrets.SERVER_SSH_KEY }}" > ~/.ssh/id_ed25519
-        chmod 600 ~/.ssh/id_ed25519
+      # SSH 키 설정
+      - name: Set SSH key
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.SERVER_SSH_KEY }}" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
 
-    - name: Add known_hosts
-      run: |
-        ssh-keyscan -t ed25519 3.25.50.45 >> ~/.ssh/known_hosts
+      - name: Add known_hosts
+        run: |
+          ssh-keyscan -t ed25519 3.25.50.45 >> ~/.ssh/known_hosts
 
-    #  JAR 서버로 전송
-    - name: Deploy to Server
-      working-directory: Justsurviveoffice
-      run: |
-        rsync -avz -e "ssh -o StrictHostKeyChecking=no" \
-        build/libs/*.jar ubuntu@3.25.50.45:~/app/app.jar
+      # JAR 서버로 전송 (app.jar로 고정)
+      - name: Deploy to Server
+        run: |
+          rsync -avz -e "ssh -o StrictHostKeyChecking=no" build/libs/*.jar ubuntu@3.25.50.45:~/app/app.jar
 
-    #  서버에서 실행
-    - name: Run on server
-      run: |
-        ssh -i ~/.ssh/id_ed25519 ubuntu@3.25.50.45 << 'EOF'
-          pkill -f 'java -jar' || true
-          nohup java -jar ~/app/app.jar > ~/app/log.txt 2>&1 &
-        EOF
-        
+      # 서버에서 실행
+      - name: Run on server
+        run: |
+          ssh -i ~/.ssh/id_ed25519 ubuntu@3.25.50.45 << 'EOF'
+            pkill -f 'java -jar' || true
+            nohup java -jar ~/app/app.jar > ~/app/log.txt 2>&1 &
+          EOF
+
+          
