@@ -52,8 +52,7 @@ jobs:
 
     - name: Deploy to Server with rsync
       run: | 
-         rsync -avz -e "ssh -o StrictHostKeyChecking=no" build/libs/*.jar ubuntu@3.25.50.45:~/app
-
+        rsync -avz -e "ssh -o StrictHostKeyChecking=no" Justsurviveoffice/build/libs/*.jar ubuntu@3.25.50.45:~/app
 
     - name: Run SSH commands
       run: |
