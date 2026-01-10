@@ -2,26 +2,31 @@ name: Deploy to Ubuntu Server
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [ main ]
 
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: '17'
 
-      - name: Set gradlew permissions
+      - name: Debug
+        run: |
+          pwd
+          ls -al
+          ls -al gradlew gradle/wrapper/* || true
+
+      - name: Grant execute permission
         run: chmod +x ./gradlew
 
-      - name: Build with Gradle
+      - name: Build
         run: ./gradlew clean build -x test
 
       - name: Set SSH key
@@ -33,10 +38,10 @@ jobs:
       - name: Add known_hosts
         run: ssh-keyscan -t ed25519 3.25.50.45 >> ~/.ssh/known_hosts
 
-      - name: Deploy jar to server
+      - name: Deploy jar
         run: |
-          rsync -avz -e "ssh -i ~/.ssh/id_ed25519 -o StrictHostKeyChecking=no" \
-            build/libs/*.jar ubuntu@3.25.50.45:~/app/app.jar
+          mkdir -p ~/app
+          rsync -avz -e "ssh -o StrictHostKeyChecking=no" build/libs/*.jar ubuntu@3.25.50.45:~/app/app.jar
 
       - name: Run on server
         run: |
