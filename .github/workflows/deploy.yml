@@ -2,7 +2,7 @@ name: Deploy to Ubuntu Server
 
 on:
   push:
-    branches: [ main ]
+    branches: [ "hy02325" ]
 
 jobs:
   build:
