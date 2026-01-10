@@ -20,12 +20,21 @@ jobs:
       with:
         java-version: '17'
 
+    # gradle 위치 확인
+    - name : Show files
+      run: |
+        pwd
+        ls -al
+        find . -maxdepth 3 -name gradlew -print
+
     # gradlew 권한 설정
     - name: Set gradlew permissions
+      working-directory: Justsurviveoffice/Justsurviveoffice
       run: chmod +x ./gradlew
 
     # gradle 빌드
     - name: Build with Gradle
+      working-directory: Justsurviveoffice/Justsurviveoffice
       run: ./gradlew clean build -x test
       
     - name: Set SSH key permissions
