@@ -2,7 +2,7 @@ name: Deploy to Ubuntu Server
 
 on:
   push:
-    branches: [ main ]
+    branches: [ "main" ]
 
 jobs:
   build:
@@ -16,31 +16,14 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: "17"
 
-      # gradlew 위치 찾기 + 실행권한 부여
-      - name: Find gradlew
-        run: |
-          echo "=== repo root ==="
-          pwd
-          ls -al
-          echo "=== find gradlew ==="
-          GRADLEW_PATH=$(find . -maxdepth 6 -type f -name "gradlew" | head -n 1)
-          echo "GRADLEW_PATH=$GRADLEW_PATH"
-          if [ -z "$GRADLEW_PATH" ]; then
-            echo "❌ gradlew not found. gradle wrapper가 커밋됐는지 확인 필요"
-            exit 1
-          fi
-          chmod +x "$GRADLEW_PATH"
-          echo "PROJECT_DIR=$(dirname "$GRADLEW_PATH")" >> $GITHUB_ENV
+      - name: Set gradlew permissions
+        run: chmod +x ./gradlew
 
-      # 빌드
       - name: Build with Gradle
-        run: |
-          cd "$PROJECT_DIR"
-          ./gradlew clean build -x test
+        run: ./gradlew clean build -x test
 
-      # SSH 키 설정
       - name: Set SSH key
         run: |
           mkdir -p ~/.ssh
@@ -48,20 +31,17 @@ jobs:
           chmod 600 ~/.ssh/id_ed25519
 
       - name: Add known_hosts
-        run: |
-          ssh-keyscan -t ed25519 3.25.50.45 >> ~/.ssh/known_hosts
+        run: ssh-keyscan -t ed25519 3.25.50.45 >> ~/.ssh/known_hosts
 
-      # jar 찾아서 app.jar로 전송
-      - name: Deploy to Server
+      - name: Deploy jar to server
         run: |
-          JAR_PATH=$(ls "$PROJECT_DIR"/build/libs/*.jar | head -n 1)
-          echo "Deploying: $JAR_PATH"
-          rsync -avz -e "ssh -o StrictHostKeyChecking=no" "$JAR_PATH" ubuntu@3.25.50.45:~/app/app.jar
+          rsync -avz -e "ssh -i ~/.ssh/id_ed25519 -o StrictHostKeyChecking=no" \
+            build/libs/*.jar ubuntu@3.25.50.45:~/app/app.jar
 
-      # 서버에서 실행
       - name: Run on server
         run: |
           ssh -i ~/.ssh/id_ed25519 ubuntu@3.25.50.45 << 'EOF'
+            mkdir -p ~/app
             pkill -f 'java -jar' || true
             nohup java -jar ~/app/app.jar > ~/app/log.txt 2>&1 &
           EOF
